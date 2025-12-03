@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 using UnityEngine.SceneManagement;
-using UnityEditor.EditorTools;
+
 public class Gamemanager : MonoBehaviour
 {
     [SerializeField] public TextMeshProUGUI tagDisplay;
@@ -65,27 +65,50 @@ public class Gamemanager : MonoBehaviour
         UnityEditor.EditorApplication.isPlaying = false;
     #endif
     }
+    public void LoadNextLevel()
+{
+    // Pega o índice da cena atual
+    int currentSceneIndex = SceneManager.GetActiveScene().buildIndex;
+    // Carrega a próxima cena (o índice atual + 1)
+    SceneManager.LoadScene(currentSceneIndex + 1);
+}
+
     public void checkList()
     {
+        // Se ainda houver itens a serem riscados, resetamos o player.
+        // Se este for o último item, não precisamos resetar o player, mas o flow pode ser mantido.
         scriptPlayer.StartCoroutine(scriptPlayer.ResetToStart(startPoint.position));
+
         Transform childTransform = taskListParent.transform.Find(selectedTag);
         if (childTransform != null)
         {
-        // Tenta obter o componente TextMeshProUGUI neste filho
+            // Tenta obter o componente TextMeshProUGUI neste filho
             TextMeshProUGUI taskText = childTransform.GetComponent<TextMeshProUGUI>();
 
             if (taskText != null)
             {
-            // 3. Aplica a lógica de Riscado (StrikeThrough)
                 string originalText = taskText.text;
             
                 if (!originalText.Contains("<s>"))
                 {
                     taskText.text = $"<s>{originalText}</s>"; // Aplica o StrikeThrough
                     Debug.Log($"Tarefa '{selectedTag}' riscada na UI.");
+                    
+                    // ⭐ NOVO: Incrementa o contador
+                    tasksCompleted++; 
                 }
             }
         }
+        
+        if (tasksCompleted >= totalTasks)
+        {
+            Debug.Log("Todas as tarefas completadas! Carregando próxima cena...");
+            LoadNextLevel();
+        }
+        else
+        {
+            ChooseRandomTag();
+            tagDisplay.text =  selectedTag;
+        }
     }
-    
 }
