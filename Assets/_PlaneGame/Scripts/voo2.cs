@@ -66,10 +66,10 @@ public class voo2 : MonoBehaviour
         transform.localRotation = Quaternion.Euler(Vector3.up * yaw + Vector3.right * pitch + Vector3.back * roll);
 
 
-        if (Input.GetKeyDown(KeyCode.Space))
-        {
-            flySpeed += flySpeed2;
-        }
+        // if (Input.GetKeyDown(KeyCode.Space))
+        // {
+        //     flySpeed += flySpeed2;
+        // }
         if (Input.GetKeyDown(KeyCode.E))
         {
             anim.SetTrigger("doFlip");
